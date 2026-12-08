@@ -27,6 +27,19 @@ export function isInvalidHost(url?: string): boolean {
 }
 
 /**
+ * Normalizes Supabase project URL by removing trailing slashes and
+ * stripping any trailing `/rest/v1` or `/rest/v1/` suffixes if entered.
+ */
+export function normalizeSupabaseUrl(url?: string): string {
+  if (!url) return '';
+  let cleaned = url.trim().replace(/\/+$/, '');
+  if (cleaned.endsWith('/rest/v1')) {
+    cleaned = cleaned.substring(0, cleaned.length - '/rest/v1'.length);
+  }
+  return cleaned.replace(/\/+$/, '');
+}
+
+/**
  * Retrieve active Supabase configuration from environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
  * or saved app settings in localStorage, with production fallback defaults.
  */
@@ -45,7 +58,7 @@ export function getSupabaseConfig(): SupabaseConfig {
   ).trim();
 
   if (envUrl && envKey && !isInvalidHost(envUrl) && !envKey.includes('your-supabase-anon-key')) {
-    return { url: envUrl, anonKey: envKey };
+    return { url: normalizeSupabaseUrl(envUrl), anonKey: envKey };
   }
 
   // 2. Secondary fallback: Check user-saved custom configuration
@@ -1380,3 +1393,16 @@ CREATE POLICY "Allow authenticated admins to insert staff"
 
 NOTIFY pgrst, 'reload schema';
 `;
+
+export {
+  createStaffMember,
+  getStaffMembers,
+  getStaffMemberById,
+  getStaffMemberByEmail,
+  getStaffMemberByUserId,
+  updateStaffMember,
+  setStaffStatus,
+  deleteStaffMember,
+  testStaffConnection
+} from './supabase';
+export type { StaffMember, CreateStaffInput, UpdateStaffInput, StaffFilterOptions } from './supabase';
