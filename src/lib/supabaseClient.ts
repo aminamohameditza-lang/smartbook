@@ -777,8 +777,9 @@ export async function testSupabaseConnection(): Promise<{ success: boolean; mess
  * Complete SQL Schema for Supabase production database with RLS, Storage & Tables
  */
 export const SUPABASE_SCHEMA_SQL = `-- ==============================================================================
--- MILEMARKETTZ (MILE POS TANZANIA) - COMPLETE PRODUCTION SUPABASE SCHEMA
--- Project: milemarkettz (rcqftcrfrlwvyfayfscv)
+-- SMARTBOOKTZ - COMPLETE PRODUCTION SUPABASE SCHEMA
+-- Project: smartbooktz (bndubijhmwinommvcfjn)
+-- URL: https://bndubijhmwinommvcfjn.supabase.co
 -- Run in Supabase Dashboard -> SQL Editor (Idempotent & Safe to Re-Run)
 -- ==============================================================================
 

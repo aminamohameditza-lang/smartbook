@@ -1,6 +1,7 @@
 -- ==============================================================================
--- MILEMARKETS / MILEMARKETTZZ COMPLETE PRODUCTION SUPABASE SCHEMA (IDEMPOTENT)
--- Project: milemarkettz (rcqftcrfrlwvyfayfscv)
+-- SMARTBOOKTZ COMPLETE PRODUCTION SUPABASE SCHEMA (IDEMPOTENT)
+-- Project: smartbooktz (bndubijhmwinommvcfjn)
+-- URL: https://bndubijhmwinommvcfjn.supabase.co
 -- Migration: 20261204000000_milemarkettz_complete_schema.sql
 -- ==============================================================================
 
