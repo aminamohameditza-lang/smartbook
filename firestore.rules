@@ -1,0 +1,370 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNonNegNum(data, field) {
+      return !(field in data) || ((data[field] is int || data[field] is float) && data[field] >= 0);
+    }
+
+    function isBusinessMember(businessId) {
+      return isSignedIn() && (
+        isSuperAdmin() ||
+        (request.auth.token.email == 'aminamohameditza@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.businessId == businessId) ||
+        (exists(/databases/$(database)/documents/businesses/$(businessId)) &&
+         get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerUid == request.auth.uid) ||
+        (exists(/databases/$(database)/documents/organizations/$(businessId)/staff/$(request.auth.uid))) ||
+        (exists(/databases/$(database)/documents/organizations/$(businessId)) &&
+         get(/databases/$(database)/documents/organizations/$(businessId)).data.ownerUid == request.auth.uid)
+      );
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() && (
+        isSuperAdmin() ||
+        (request.auth.token.email == 'aminamohameditza@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+         get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid) ||
+        (exists(/databases/$(database)/documents/organizations/$(orgId)/staff/$(request.auth.uid))) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.organizationId == orgId)
+      );
+    }
+
+    function isOrgAdmin(orgId) {
+      return isSignedIn() && (
+        (request.auth.token.email == 'aminamohameditza@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+         get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.organizationId == orgId &&
+         (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Super Administrator', 'Super Admin', 'Admin', 'super_admin', 'business_owner'])) ||
+        (exists(/databases/$(database)/documents/user_categories/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/user_categories/$(request.auth.uid)).data.role in ['Super Administrator', 'Super Admin', 'Admin', 'super_admin', 'business_owner'])
+      );
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'aminamohameditza@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Super Administrator', 'Super Admin', 'super_admin', 'business_owner']) ||
+        (exists(/databases/$(database)/documents/user_categories/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/user_categories/$(request.auth.uid)).data.role in ['Super Administrator', 'Super Admin', 'super_admin', 'business_owner'])
+      );
+    }
+
+    function isValidUserCategory(data, uid) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'role'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'role', 'category', 'department', 'branchId', 'organizationId', 'businessId', 'accountStatus', 'createdAt', 'updatedAt', 'createdBy', 'isActive'])
+        && !('password' in data)
+        && !('passwordHash' in data)
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isNonEmptyStr(data.fullName, 160)
+        && isNonEmptyStr(data.email, 254)
+        && isNonEmptyStr(data.role, 100)
+        && isOptionalStr(data, 'category', 100)
+        && isOptionalStr(data, 'department', 120)
+        && isOptionalStr(data, 'branchId', 128)
+        && isOptionalStr(data, 'organizationId', 128)
+        && isOptionalStr(data, 'businessId', 128)
+        && isOptionalStr(data, 'accountStatus', 40)
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64)
+        && isOptionalStr(data, 'createdBy', 128)
+        && (!('isActive' in data) || data.isActive is bool);
+    }
+
+    function isValidClient(data, businessId, clientId) {
+      return data.keys().hasAll(['id', 'businessId', 'name', 'email'])
+        && data.keys().hasOnly(['id', 'businessId', 'branchId', 'name', 'email', 'phone', 'website', 'address', 'createdAt', 'updatedAt'])
+        && data.id == clientId
+        && data.businessId == businessId
+        && isValidId(data.id)
+        && isValidId(data.businessId)
+        && isOptionalStr(data, 'branchId', 128)
+        && isNonEmptyStr(data.name, 160)
+        && isNonEmptyStr(data.email, 254)
+        && isOptionalStr(data, 'phone', 40)
+        && isOptionalStr(data, 'website', 255)
+        && isOptionalStr(data, 'address', 300)
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64);
+    }
+
+    function isValidProject(data, businessId, projectId) {
+      return data.keys().hasAll(['id', 'businessId', 'title', 'status', 'clientId'])
+        && data.keys().hasOnly(['id', 'businessId', 'branchId', 'title', 'status', 'dueDate', 'totalBudget', 'clientId', 'createdAt', 'updatedAt'])
+        && data.id == projectId
+        && data.businessId == businessId
+        && isValidId(data.id)
+        && isValidId(data.businessId)
+        && isValidId(data.clientId)
+        && isOptionalStr(data, 'branchId', 128)
+        && isNonEmptyStr(data.title, 180)
+        && isNonEmptyStr(data.status, 40)
+        && isOptionalStr(data, 'dueDate', 32)
+        && isOptionalNonNegNum(data, 'totalBudget')
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64);
+    }
+
+    function isValidEmployee(data, businessId, employeeId) {
+      return data.keys().hasAll(['id', 'businessId', 'name', 'role'])
+        && data.keys().hasOnly(['id', 'businessId', 'branchId', 'name', 'role', 'email', 'hourlyRate', 'createdAt', 'updatedAt'])
+        && data.id == employeeId
+        && data.businessId == businessId
+        && isValidId(data.id)
+        && isValidId(data.businessId)
+        && isOptionalStr(data, 'branchId', 128)
+        && isNonEmptyStr(data.name, 160)
+        && isNonEmptyStr(data.role, 100)
+        && isOptionalStr(data, 'email', 254)
+        && isOptionalNonNegNum(data, 'hourlyRate')
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64);
+    }
+
+    function isValidAssignment(data, businessId, assignmentId) {
+      return data.keys().hasAll(['id', 'businessId', 'projectId', 'employeeId', 'roleOnProject'])
+        && data.keys().hasOnly(['id', 'businessId', 'branchId', 'projectId', 'employeeId', 'roleOnProject', 'hoursAllocated', 'createdAt', 'updatedAt'])
+        && data.id == assignmentId
+        && data.businessId == businessId
+        && isValidId(data.id)
+        && isValidId(data.businessId)
+        && isValidId(data.projectId)
+        && isValidId(data.employeeId)
+        && isOptionalStr(data, 'branchId', 128)
+        && isNonEmptyStr(data.roleOnProject, 120)
+        && isOptionalNonNegNum(data, 'hoursAllocated')
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64);
+    }
+
+    function isValidProjectInvoice(data, businessId, invoiceId) {
+      return data.keys().hasAll(['id', 'businessId', 'projectId', 'amount', 'issueDate', 'status'])
+        && data.keys().hasOnly(['id', 'businessId', 'branchId', 'projectId', 'amount', 'issueDate', 'status', 'dueDate', 'createdAt', 'updatedAt'])
+        && data.id == invoiceId
+        && data.businessId == businessId
+        && isValidId(data.id)
+        && isValidId(data.businessId)
+        && isValidId(data.projectId)
+        && (data.amount is int || data.amount is float) && data.amount >= 0
+        && isNonEmptyStr(data.issueDate, 32)
+        && isNonEmptyStr(data.status, 40)
+        && isOptionalStr(data, 'branchId', 128)
+        && isOptionalStr(data, 'dueDate', 32)
+        && isOptionalStr(data, 'createdAt', 64)
+        && isOptionalStr(data, 'updatedAt', 64);
+    }
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSignedIn() && isSuperAdmin();
+      allow create: if isSignedIn() && isValidId(uid) &&
+        !('password' in incoming()) && !('passwordHash' in incoming());
+      allow update: if isSignedIn() && isValidId(uid) &&
+        !('password' in incoming()) && !('passwordHash' in incoming()) &&
+        (
+          isSuperAdmin() ||
+          request.auth.uid == uid ||
+          (
+            request.auth.uid == uid &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(uid) && isSuperAdmin();
+    }
+
+    match /staff/{staffUid} {
+      allow get: if isSignedIn() && isValidId(staffUid) && (request.auth.uid == staffUid || isSuperAdmin());
+      allow list: if isSignedIn() && isSuperAdmin();
+      allow create, update: if isSignedIn() && isValidId(staffUid) &&
+        !('password' in incoming()) && !('passwordHash' in incoming());
+      allow delete: if isSignedIn() && isValidId(staffUid) && isSuperAdmin();
+    }
+
+    match /user_categories/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSignedIn() && (isSuperAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(uid);
+      allow update: if isSignedIn() && isValidId(uid);
+      allow delete: if isSignedIn() && isValidId(uid) && isSuperAdmin();
+    }
+
+    match /system_audit_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId);
+      allow update, delete: if false;
+    }
+
+    match /organizations/{organizationId} {
+      allow get: if isSignedIn() && isValidId(organizationId);
+      allow list: if isSignedIn() && isSuperAdmin();
+      allow create: if isSignedIn() && isValidId(organizationId);
+      allow update: if isValidId(organizationId);
+      allow delete: if false;
+
+      match /staff/{staffUid} {
+        allow get: if isSignedIn() && isValidId(organizationId) && isValidId(staffUid);
+        allow list: if isSignedIn() && isValidId(organizationId);
+        allow create, update: if isSignedIn() && isValidId(organizationId) && isValidId(staffUid) &&
+          !('password' in incoming()) && !('passwordHash' in incoming());
+        allow delete: if isSignedIn() && isValidId(organizationId) && isValidId(staffUid);
+      }
+
+      match /auditLogs/{logId} {
+        allow get, list: if isSignedIn() && isValidId(organizationId) && isOrgAdmin(organizationId);
+        allow create: if isSignedIn() && isValidId(organizationId) && isValidId(logId) && isOrgMember(organizationId);
+        allow update, delete: if false;
+      }
+    }
+
+    match /businesses/{businessId} {
+      allow get: if isSignedIn() && isValidId(businessId) && (isBusinessMember(businessId) || isSuperAdmin());
+      allow list: if isSignedIn() && isSuperAdmin();
+      allow create: if isSignedIn() && isValidId(businessId) &&
+        (incoming().ownerUid == request.auth.uid || isBusinessMember(businessId) || isSuperAdmin());
+      allow update: if isSignedIn() && isValidId(businessId) && (isBusinessMember(businessId) || isSuperAdmin());
+      allow delete: if isSignedIn() && isValidId(businessId) && isSuperAdmin();
+
+      match /branches/{branchId} {
+        allow read: if isSignedIn() && isValidId(businessId) && isValidId(branchId) && (isBusinessMember(businessId) || isSuperAdmin());
+        allow write: if isSignedIn() && isValidId(businessId) && isValidId(branchId) && (isBusinessMember(businessId) || isSuperAdmin());
+      }
+
+      match /orders/{orderId} {
+        allow read, write: if isSignedIn() && isValidId(businessId) && isValidId(orderId) && (isBusinessMember(businessId) || isSuperAdmin());
+      }
+
+      match /expenses/{expenseId} {
+        allow read, write: if isSignedIn() && isValidId(businessId) && isValidId(expenseId) && (isBusinessMember(businessId) || isSuperAdmin());
+      }
+
+      match /products/{productId} {
+        allow read, write: if isSignedIn() && isValidId(businessId) && isValidId(productId) && (isBusinessMember(businessId) || isSuperAdmin());
+      }
+
+      match /inventoryTransactions/{txId} {
+        allow read, write: if isSignedIn() && isValidId(businessId) && isValidId(txId) && (isBusinessMember(businessId) || isSuperAdmin());
+      }
+
+      match /clients/{clientId} {
+        allow get: if isValidId(businessId) && isValidId(clientId) && isBusinessMember(businessId);
+        allow list: if isSignedIn() && existing().businessId == businessId;
+        allow create: if isSignedIn() && isValidId(businessId) && isValidId(clientId)
+          && isValidClient(incoming(), businessId, clientId)
+          && isBusinessMember(businessId);
+        allow update: if isSignedIn() && isValidId(businessId) && isValidId(clientId)
+          && isValidClient(incoming(), businessId, clientId)
+          && incoming().id == existing().id
+          && incoming().businessId == existing().businessId
+          && isBusinessMember(businessId);
+        allow delete: if isValidId(businessId) && isValidId(clientId) && isBusinessMember(businessId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isValidId(businessId) && isValidId(projectId) && isBusinessMember(businessId);
+        allow list: if isSignedIn() && existing().businessId == businessId;
+        allow create: if isSignedIn() && isValidId(businessId) && isValidId(projectId)
+          && isValidProject(incoming(), businessId, projectId)
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/clients/$(incoming().clientId));
+        allow update: if isSignedIn() && isValidId(businessId) && isValidId(projectId)
+          && isValidProject(incoming(), businessId, projectId)
+          && incoming().id == existing().id
+          && incoming().businessId == existing().businessId
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/clients/$(incoming().clientId));
+        allow delete: if isValidId(businessId) && isValidId(projectId) && isBusinessMember(businessId);
+      }
+
+      match /employees/{employeeId} {
+        allow get: if isValidId(businessId) && isValidId(employeeId) && isBusinessMember(businessId);
+        allow list: if isSignedIn() && existing().businessId == businessId;
+        allow create: if isSignedIn() && isValidId(businessId) && isValidId(employeeId)
+          && isValidEmployee(incoming(), businessId, employeeId)
+          && isBusinessMember(businessId);
+        allow update: if isSignedIn() && isValidId(businessId) && isValidId(employeeId)
+          && isValidEmployee(incoming(), businessId, employeeId)
+          && incoming().id == existing().id
+          && incoming().businessId == existing().businessId
+          && isBusinessMember(businessId);
+        allow delete: if isValidId(businessId) && isValidId(employeeId) && isBusinessMember(businessId);
+      }
+
+      match /assignments/{assignmentId} {
+        allow get: if isValidId(businessId) && isValidId(assignmentId) && isBusinessMember(businessId);
+        allow list: if isSignedIn() && existing().businessId == businessId;
+        allow create: if isSignedIn() && isValidId(businessId) && isValidId(assignmentId)
+          && isValidAssignment(incoming(), businessId, assignmentId)
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/projects/$(incoming().projectId))
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/employees/$(incoming().employeeId));
+        allow update: if isSignedIn() && isValidId(businessId) && isValidId(assignmentId)
+          && isValidAssignment(incoming(), businessId, assignmentId)
+          && incoming().id == existing().id
+          && incoming().businessId == existing().businessId
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/projects/$(incoming().projectId))
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/employees/$(incoming().employeeId));
+        allow delete: if isValidId(businessId) && isValidId(assignmentId) && isBusinessMember(businessId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isValidId(businessId) && isValidId(invoiceId) && isBusinessMember(businessId);
+        allow list: if isSignedIn() && existing().businessId == businessId;
+        allow create: if isSignedIn() && isValidId(businessId) && isValidId(invoiceId)
+          && isValidProjectInvoice(incoming(), businessId, invoiceId)
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/projects/$(incoming().projectId));
+        allow update: if isSignedIn() && isValidId(businessId) && isValidId(invoiceId)
+          && isValidProjectInvoice(incoming(), businessId, invoiceId)
+          && incoming().id == existing().id
+          && incoming().businessId == existing().businessId
+          && isBusinessMember(businessId)
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/projects/$(incoming().projectId));
+        allow delete: if isValidId(businessId) && isValidId(invoiceId) && isBusinessMember(businessId);
+      }
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isSignedIn() && isValidId(settingId);
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if isSignedIn() && isValidId(orderId);
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+	"appId": "co.tz.milepos.app",
+	"appName": "MileMarketSystem POS",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	}
+}

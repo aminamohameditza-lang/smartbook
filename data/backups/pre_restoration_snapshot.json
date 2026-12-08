@@ -1,0 +1,482 @@
+{
+  "branches": [
+    {
+      "id": "br-main-hq",
+      "businessId": "biz-default",
+      "name": "Main Branch (HQ)",
+      "code": "BR-HQ-01",
+      "city": "Dar es Salaam",
+      "address": "Msimbazi Street, Kariakoo",
+      "phone": "+255 754 000 001",
+      "isHeadquarters": true,
+      "status": "Active"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-amina-superadmin",
+      "businessId": "biz-default",
+      "email": "aminamohameditza@gmail.com",
+      "username": "aminamohamed",
+      "name": "Amina Mohamed",
+      "phone": "+255 754 000 001",
+      "role": "Super Administrator",
+      "branchId": "br-main-hq",
+      "active": true,
+      "emailVerified": true,
+      "authProvider": "supabase",
+      "supabaseUid": "04d89630-ebbe-47ef-8bb8-61a1e7354a86",
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "expenses",
+        "products",
+        "inventory",
+        "customers",
+        "suppliers",
+        "reports",
+        "scanner",
+        "staff",
+        "branches",
+        "audit",
+        "settings",
+        "sms"
+      ],
+      "password": "$2b$10$8wCVp64xKuqw4VNPEzxxAOvPVpmqRibVVG2rSjJo0U9L4TgX4JtqW",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLoginAt": "2026-11-13T07:55:41.639Z"
+    },
+    {
+      "id": "usr-moujumbe-superadmin",
+      "businessId": "biz-default",
+      "email": "moujumbe@gmail.com",
+      "username": "moujumbe",
+      "name": "Mohamed Ujumbe",
+      "phone": "+255 754 888 999",
+      "role": "Super Administrator",
+      "branchId": "br-main-hq",
+      "active": true,
+      "emailVerified": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "expenses",
+        "products",
+        "inventory",
+        "customers",
+        "suppliers",
+        "reports",
+        "scanner",
+        "staff",
+        "branches",
+        "audit",
+        "settings",
+        "sms"
+      ],
+      "password": "$2b$10$gjuziy98cbNp/ipiL1Sij.bwoyrnqNPSNbux2AJn/6qwFERcZgsAG",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLoginAt": "2026-11-13T07:55:41.729Z"
+    },
+    {
+      "id": "staff-mweompoj-fdfdfd",
+      "businessId": "biz-tenant-77",
+      "name": "Tenant Staff",
+      "email": "tenant.staff@company.co.tz",
+      "username": "tenant.staff",
+      "phone": "",
+      "role": "Cashier / Sales Staff",
+      "branchId": "br-main-hq",
+      "department": "Sales & Commercial Operations",
+      "jobTitle": "Cashier / Sales Staff",
+      "status": "Active",
+      "active": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders"
+      ],
+      "actionPermissions": {},
+      "mustChangePassword": true,
+      "password": "$2b$10$kd2EUHZVEUCzrcFwurv1rOXyNaH/T6uVJONauGH5Brhc00MmPlkSC",
+      "createdAt": "2026-11-13T07:55:41.828Z"
+    }
+  ],
+  "customers": [],
+  "suppliers": [],
+  "categories": [
+    {
+      "id": "c1",
+      "name": "Vinywaji & Soda (Beverages)",
+      "description": "Maji, soda, juisi, bia na vinywaji baridi"
+    },
+    {
+      "id": "c2",
+      "name": "Nafaka & Vyakula (Grains & Staples)",
+      "description": "Mchele, unga, maharage na sukari"
+    },
+    {
+      "id": "c3",
+      "name": "Sabuni & Usafi (Cleaning & Hygiene)",
+      "description": "Sabuni za kufulia, dawa ya meno na usafi"
+    },
+    {
+      "id": "c4",
+      "name": "Vitafunwa & Biskuti (Snacks)",
+      "description": "Biskuti, peremende na vitafunwa"
+    },
+    {
+      "id": "c5",
+      "name": "Bidhaa za Nyumbani (Home Essentials)",
+      "description": "Viberiti, chumvi, viungo na mafuta"
+    }
+  ],
+  "products": [],
+  "inventoryTransactions": [],
+  "orders": [],
+  "discountApprovals": [],
+  "payments": [],
+  "expenses": [],
+  "notifications": [],
+  "auditLogs": [
+    {
+      "id": "aud-1794556541828-3b1706",
+      "businessId": "biz-tenant-77",
+      "user": "Amina Mohamed",
+      "action": "STAFF_REGISTERED",
+      "module": "Staff Management",
+      "recordId": "staff-mweompoj-fdfdfd",
+      "description": "Super Admin Amina Mohamed registered new staff member Tenant Staff (tenant.staff@company.co.tz) with role Cashier / Sales Staff",
+      "timestamp": "2026-11-13T07:55:41.828Z",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "audit-init-production-001",
+      "businessId": "biz-default",
+      "user": "System",
+      "action": "SYSTEM_INITIALIZED",
+      "module": "SYSTEM",
+      "recordId": "biz-default",
+      "description": "MileMarket System initialized for production real-user operations. Demo details and sample data removed.",
+      "timestamp": "2026-11-13T07:55:41.729Z",
+      "ip": "127.0.0.1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "role-superadmin",
+      "businessId": "biz-default",
+      "name": "Super Administrator",
+      "description": "Full unrestricted access to all modules, staff, settings, and security controls",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "expenses",
+        "products",
+        "inventory",
+        "customers",
+        "suppliers",
+        "reports",
+        "scanner",
+        "staff",
+        "branches",
+        "audit",
+        "sms",
+        "tasks",
+        "settings",
+        "discounts"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-genmgr",
+      "businessId": "biz-default",
+      "name": "General Manager",
+      "description": "Executive management across sales, inventory, finance, reports, and staff",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "expenses",
+        "products",
+        "inventory",
+        "customers",
+        "suppliers",
+        "reports",
+        "scanner",
+        "staff",
+        "branches",
+        "audit",
+        "sms",
+        "tasks",
+        "discounts"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-accountant",
+      "businessId": "biz-default",
+      "name": "Accountant",
+      "description": "Financial records, expense management, invoices, payouts, and financial reports",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "orders",
+        "payments",
+        "expenses",
+        "reports",
+        "audit",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-salesmgr",
+      "businessId": "biz-default",
+      "name": "Sales Manager",
+      "description": "Oversee POS counters, sales orders, customer accounts, and discount approvals",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "customers",
+        "reports",
+        "scanner",
+        "discounts",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-cashier",
+      "businessId": "biz-default",
+      "name": "Cashier / Sales Staff",
+      "description": "Point of sale terminal, order receipts, payment processing, and barcode scanning",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "sales",
+        "orders",
+        "payments",
+        "customers",
+        "scanner",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-invmgr",
+      "businessId": "biz-default",
+      "name": "Inventory Manager",
+      "description": "Stock management, purchase orders, vendor deliveries, and stock adjustments",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "inventory",
+        "products",
+        "suppliers",
+        "reports",
+        "scanner",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-storekeeper",
+      "businessId": "biz-default",
+      "name": "Storekeeper",
+      "description": "Goods receiving, stock counting, product tagging, and physical inventory audits",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "inventory",
+        "products",
+        "suppliers",
+        "scanner",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-hrmgr",
+      "businessId": "biz-default",
+      "name": "Human Resource Manager",
+      "description": "Staff management, task assignments, staff profiles, and operational logs",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "staff",
+        "audit",
+        "tasks",
+        "sms"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-hrstaff",
+      "businessId": "biz-default",
+      "name": "HR Staff",
+      "description": "Staff records assistance, duty rosters, and internal communications",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "staff",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-support",
+      "businessId": "biz-default",
+      "name": "Customer Support",
+      "description": "Customer records, support inquiries, order tracking, and SMS notifications",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "customers",
+        "orders",
+        "sms",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-opsmgr",
+      "businessId": "biz-default",
+      "name": "Operations Manager",
+      "description": "Multi-branch logistics, inventory flow, order dispatch, and branch audits",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "branches",
+        "inventory",
+        "suppliers",
+        "reports",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "role-reception",
+      "businessId": "biz-default",
+      "name": "Receptionist",
+      "description": "Front desk customer intake, appointments, basic inquiries, and task management",
+      "isSystem": true,
+      "permissions": [
+        "dashboard",
+        "customers",
+        "tasks"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "departments": [
+    {
+      "id": "dept-exec",
+      "businessId": "biz-default",
+      "name": "Executive & Administration",
+      "code": "EXEC",
+      "description": "Executive leadership, system administration, and strategic oversight"
+    },
+    {
+      "id": "dept-sales",
+      "businessId": "biz-default",
+      "name": "Sales & Commercial Operations",
+      "code": "SALES",
+      "description": "POS counters, client accounts, customer service, and distribution"
+    },
+    {
+      "id": "dept-finance",
+      "businessId": "biz-default",
+      "name": "Finance & Accounting",
+      "code": "FIN",
+      "description": "Treasury, tax accounting, expenses, payroll, and financial auditing"
+    },
+    {
+      "id": "dept-inventory",
+      "businessId": "biz-default",
+      "name": "Inventory & Warehousing",
+      "code": "INV",
+      "description": "Storekeeping, stock audits, goods receipts, and vendor management"
+    },
+    {
+      "id": "dept-hr",
+      "businessId": "biz-default",
+      "name": "Human Resources & Staff",
+      "code": "HR",
+      "description": "Staff directory, duty assignments, access controls, and compliance"
+    },
+    {
+      "id": "dept-ops",
+      "businessId": "biz-default",
+      "name": "Store Operations & Logistics",
+      "code": "OPS",
+      "description": "Branch management, facilities, customer reception, and dispatch"
+    },
+    {
+      "id": "dept-support",
+      "businessId": "biz-default",
+      "name": "Customer Support",
+      "code": "CS",
+      "description": "Client inquiries, order notifications, and helpline management"
+    }
+  ],
+  "loginHistory": [],
+  "tasks": [],
+  "smsLogs": [],
+  "smsSettings": {
+    "providerEndpoint": "http://180.179.218.150/sendurlcomma.aspx",
+    "defaultSenderId": "MILEMARKET",
+    "isConfigured": false,
+    "edgeFunctionUrl": "send-sms",
+    "dailyLimit": 500,
+    "monthlyLimit": 10000,
+    "allowBranchManagerSend": true,
+    "allowCashierSend": false
+  },
+  "securityTokens": [],
+  "settings": {
+    "businessId": "biz-default",
+    "businessName": "MileMarket System (Kariakoo Store)",
+    "businessEmail": "aminamohameditza@gmail.com",
+    "businessPhone": "+255 754 000 001",
+    "businessAddress": "Msimbazi Street, Kariakoo",
+    "city": "Dar es Salaam",
+    "country": "Tanzania",
+    "traTin": "",
+    "traVrn": "",
+    "efdSerial": "",
+    "currency": "TZS",
+    "currencySymbol": "TSh",
+    "taxRate": 18,
+    "taxLabel": "VAT",
+    "vatEnabled": true,
+    "vatPricingType": "inclusive",
+    "maxCashierDiscountPercent": 10,
+    "managerApprovalThresholdPercent": 15,
+    "timezone": "Africa/Dar_es_Salaam",
+    "dateFormat": "DD/MM/YYYY"
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile stored under users/{uid}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "firebaseUid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "department": { "type": "string" },
+        "businessId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string" },
+        "active": { "type": "boolean" },
+        "authProvider": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "actionPermissions": { "type": "object" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "lastLoginAt": { "type": "string" }
+      }
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Tenant organization record under organizations/{organizationId}",
+      "type": "object",
+      "required": ["id", "name", "ownerUid"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "OrganizationStaff": {
+      "title": "OrganizationStaff",
+      "description": "Staff profile stored under organizations/{organizationId}/staff/{staffUid}",
+      "type": "object",
+      "required": ["uid", "fullName", "email", "role", "organizationId", "status"],
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "maxLength": 64 },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "actionPermissions": { "type": "object" },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "OrganizationAuditLog": {
+      "title": "OrganizationAuditLog",
+      "description": "Immutable security and RBAC audit log under organizations/{organizationId}/auditLogs/{logId}",
+      "type": "object",
+      "required": ["id", "action", "performedBy", "timestamp"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 80 },
+        "performedBy": { "type": "string", "maxLength": 160 },
+        "performedByUid": { "type": "string", "maxLength": 128 },
+        "targetUser": { "type": "string", "maxLength": 160 },
+        "targetUserUid": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "BusinessData": {
+      "title": "BusinessData",
+      "description": "Tenant business ERP state stored under businesses/{businessId}",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "BranchRecord": {
+      "title": "BranchRecord",
+      "description": "Business branch location stored under businesses/{businessId}/branches/{branchId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "city": { "type": "string" },
+        "status": { "type": "string" },
+        "isHeadquarters": { "type": "boolean" }
+      }
+    },
+    "BranchOrderRecord": {
+      "title": "BranchOrderRecord",
+      "description": "Branch-scoped sales order stored under businesses/{businessId}/orders/{orderId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "number": { "type": "string" },
+        "status": { "type": "string" },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "BranchExpenseRecord": {
+      "title": "BranchExpenseRecord",
+      "description": "Branch-scoped expense record stored under businesses/{businessId}/expenses/{expenseId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    },
+    "BranchProductRecord": {
+      "title": "BranchProductRecord",
+      "description": "Branch-scoped product record stored under businesses/{businessId}/products/{productId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "quantity": { "type": "number" }
+      }
+    },
+    "BranchInventoryTxRecord": {
+      "title": "BranchInventoryTxRecord",
+      "description": "Branch-scoped inventory transaction stored under businesses/{businessId}/inventoryTransactions/{txId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "productId": { "type": "string" },
+        "type": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Tanzania business profile and settings",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "traTin": { "type": "string" },
+        "traVrn": { "type": "string" }
+      }
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Sales order / EFD receipt",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "number": { "type": "string" },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Project client organization or contact",
+      "type": "object",
+      "required": ["id", "businessId", "name", "email"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "website": { "type": "string", "maxLength": 255 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Client project with budget, status, and due date",
+      "type": "object",
+      "required": ["id", "businessId", "title", "status", "clientId"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "dueDate": { "type": "string", "format": "date", "maxLength": 32 },
+        "totalBudget": { "type": "number" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Project employee profile with role and hourly billing rate",
+      "type": "object",
+      "required": ["id", "businessId", "name", "role"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "hourlyRate": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Employee assignment to a project with allocated hours",
+      "type": "object",
+      "required": ["id", "businessId", "projectId", "employeeId", "roleOnProject"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "roleOnProject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hoursAllocated": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Project invoice linked to a project",
+      "type": "object",
+      "required": ["id", "businessId", "projectId", "amount", "issueDate", "status"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amount": { "type": "number" },
+        "issueDate": { "type": "string", "format": "date", "maxLength": 32 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "dueDate": { "type": "string", "format": "date", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "UserCategory": {
+      "title": "UserCategory",
+      "description": "User category and profile stored under user_categories/{uid}",
+      "type": "object",
+      "required": ["uid", "fullName", "email", "role"],
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "department": { "type": "string", "maxLength": 64 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "accountStatus": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" }
+      }
+    },
+    "SystemAuditLog": {
+      "title": "SystemAuditLog",
+      "description": "System audit log stored under system_audit_logs/{logId}",
+      "type": "object",
+      "required": ["id", "action", "actorUid", "timestamp"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "description": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Secure user profile document under users/{uid}"
+    },
+    "/user_categories/{uid}": {
+      "schema": "UserCategory",
+      "description": "User category and authentication profile stored under user_categories/{uid}"
+    },
+    "/system_audit_logs/{logId}": {
+      "schema": "SystemAuditLog",
+      "description": "System-wide immutable audit logs stored under system_audit_logs/{logId}"
+    },
+    "/businesses/{businessId}": {
+      "schema": "BusinessData",
+      "description": "Real-time synced tenant business state under businesses/{businessId}"
+    },
+    "/businesses/{businessId}/branches/{branchId}": {
+      "schema": "BranchRecord",
+      "description": "Business branch records indexed by branchId"
+    },
+    "/businesses/{businessId}/orders/{orderId}": {
+      "schema": "BranchOrderRecord",
+      "description": "Branch-tagged sales orders for consolidated and per-branch reporting"
+    },
+    "/businesses/{businessId}/expenses/{expenseId}": {
+      "schema": "BranchExpenseRecord",
+      "description": "Branch-tagged expenses for consolidated and per-branch reporting"
+    },
+    "/businesses/{businessId}/products/{productId}": {
+      "schema": "BranchProductRecord",
+      "description": "Branch-tagged inventory products"
+    },
+    "/businesses/{businessId}/inventoryTransactions/{txId}": {
+      "schema": "BranchInventoryTxRecord",
+      "description": "Branch-tagged stock movement ledger"
+    },
+    "/settings/{settingId}": {
+      "schema": "BusinessSettings",
+      "description": "Global business settings"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Store sales orders"
+    },
+    "/businesses/{businessId}/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Project clients scoped to a business"
+    },
+    "/businesses/{businessId}/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Projects linked to a client under a business"
+    },
+    "/businesses/{businessId}/employees/{employeeId}": {
+      "schema": "Employee",
+      "description": "Employees available for project assignments"
+    },
+    "/businesses/{businessId}/assignments/{assignmentId}": {
+      "schema": "Assignment",
+      "description": "Employee-to-project role and hours assignments"
+    },
+    "/businesses/{businessId}/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Invoices issued for projects"
+    },
+    "/organizations/{organizationId}": {
+      "schema": "Organization",
+      "description": "Tenant organization root document"
+    },
+    "/organizations/{organizationId}/staff/{staffUid}": {
+      "schema": "OrganizationStaff",
+      "description": "Staff account and permission record scoped to an organization"
+    },
+    "/organizations/{organizationId}/auditLogs/{logId}": {
+      "schema": "OrganizationAuditLog",
+      "description": "Security and RBAC audit logs scoped to an organization"
+    }
+  }
+}

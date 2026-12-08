@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Gracefully handle Vite HMR WebSocket in hosted proxy environment where HMR WebSocket is not available
+      (function () {
+        if (typeof window !== 'undefined') {
+          // 1. Mock WebSocket for Vite HMR connections so they never fail or log errors
+          var OrigWebSocket = window.WebSocket;
+          if (OrigWebSocket) {
+            function FakeViteWebSocket(url, protocols) {
+              var isViteHmr = protocols === 'vite-hmr' ||
+                (typeof url === 'string' && (url.indexOf('token=') !== -1 || url.indexOf('24678') !== -1 || url.indexOf('vite-hmr') !== -1));
+
+              if (!isViteHmr) {
+                return new OrigWebSocket(url, protocols);
+              }
+
+              var listeners = {};
+              var self = {
+                url: url,
+                protocol: protocols || '',
+                readyState: 1, // OPEN
+                CONNECTING: 0,
+                OPEN: 1,
+                CLOSING: 2,
+                CLOSED: 3,
+                binaryType: 'blob',
+                bufferedAmount: 0,
+                extensions: '',
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null,
+                send: function () {},
+                close: function (code, reason) {
+                  self.readyState = 3;
+                  var evt = { type: 'close', code: code || 1000, reason: reason || '', wasClean: true };
+                  if (typeof self.onclose === 'function') {
+                    try { self.onclose(evt); } catch (e) {}
+                  }
+                  self.dispatchEvent(evt);
+                },
+                addEventListener: function (type, listener) {
+                  if (!listeners[type]) listeners[type] = [];
+                  listeners[type].push(listener);
+                },
+                removeEventListener: function (type, listener) {
+                  if (!listeners[type]) return;
+                  listeners[type] = listeners[type].filter(function (l) { return l !== listener; });
+                },
+                dispatchEvent: function (event) {
+                  var eventType = event && event.type;
+                  var handlers = listeners[eventType] || [];
+                  for (var i = 0; i < handlers.length; i++) {
+                    try { handlers[i].call(self, event); } catch (e) {}
+                  }
+                  return true;
+                }
+              };
+
+              setTimeout(function () {
+                if (self.readyState === 1) {
+                  var openEvt = { type: 'open' };
+                  if (typeof self.onopen === 'function') {
+                    try { self.onopen(openEvt); } catch (e) {}
+                  }
+                  self.dispatchEvent(openEvt);
+                }
+              }, 0);
+
+              return self;
+            }
+
+            FakeViteWebSocket.CONNECTING = 0;
+            FakeViteWebSocket.OPEN = 1;
+            FakeViteWebSocket.CLOSING = 2;
+            FakeViteWebSocket.CLOSED = 3;
+            FakeViteWebSocket.prototype = OrigWebSocket.prototype;
+            window.WebSocket = FakeViteWebSocket;
+          }
+
+          // 2. Global console.error suppression for any residual Vite HMR messages
+          var origConsoleError = console.error;
+          console.error = function () {
+            var args = Array.prototype.slice.call(arguments);
+            var isViteWsError = args.some(function (arg) {
+              if (!arg) return false;
+              var str = typeof arg === 'string' ? arg : (arg.message || arg.stack || String(arg));
+              return str.indexOf('WebSocket') !== -1 ||
+                     str.indexOf('failed to connect to websocket') !== -1 ||
+                     (args[0] === '[vite]' && str.indexOf('WebSocket') !== -1);
+            });
+            if (isViteWsError) return;
+            origConsoleError.apply(console, args);
+          };
+
+          // 3. Error and unhandledrejection event suppression
+          window.addEventListener('error', function (event) {
+            var msg = event && (event.message || (event.error && event.error.message) || '');
+            if (msg && msg.indexOf('WebSocket') !== -1) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          }, true);
+
+          window.addEventListener('unhandledrejection', function (event) {
+            var reason = event && (event.reason ? String(event.reason.message || event.reason) : '');
+            if (reason && reason.indexOf('WebSocket') !== -1) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          }, true);
+        }
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>milemarket - Smart Business</title>
+    <meta name="description" content="milemarket Smart Business - Professional Tanzania-focused Business Management & POS SaaS for shop owners, managers, retailers, wholesalers, supermarkets, and multi-branch businesses with English/Swahili support, inventory management, and M-Pesa payments." />
+    <meta property="og:title" content="milemarket - Smart Business" />
+    <meta property="og:description" content="milemarket Smart Business - Professional Tanzania-focused Business Management & POS SaaS for shop owners, managers, retailers, wholesalers, supermarkets, and multi-branch businesses with English/Swahili support, inventory management, and M-Pesa payments." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B3B24" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="milemarket" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="alternate icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="./assets/index-CnC5pUMX.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ch818xaf.css">
+  <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+  <body class="bg-[#E7E5E2] text-slate-900 antialiased selection:bg-[#0B3B24] selection:text-white">
+    <div id="root"></div>
+  </body>
+</html>
+

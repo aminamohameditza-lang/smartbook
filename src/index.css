@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary: #0B3B24;
+    --primary-hover: #072B1A;
+    --primary-light: #10B981;
+    --secondary: #E3EFE8;
+    --bg-page: #E7E5E2;
+    --card: #FFFFFF;
+    --text-main: #111827;
+    --text-muted: #6B7280;
+  }
+
+  body {
+    background-color: #E7E5E2;
+    color: #111827;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+  }
+  
+  code, kbd, samp, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Typography Hierarchy Utility Classes (Reference-inspired) */
+.font-page-title {
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem); /* 22px to 28px */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.font-section-heading {
+  font-size: clamp(1.125rem, 1.8vw, 1.25rem); /* 18px to 20px */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.font-card-heading {
+  font-size: clamp(1rem, 1.5vw, 1.125rem); /* 16px to 18px */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.font-metric-number {
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem); /* 28px to 36px */
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.font-button-text {
+  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem); /* 15px to 17px */
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.font-nav-label {
+  font-size: clamp(0.875rem, 1.1vw, 1rem); /* 14px to 16px */
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.font-body-text {
+  font-size: clamp(0.875rem, 1.1vw, 1rem); /* 14px to 16px */
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.font-secondary-text {
+  font-size: clamp(0.75rem, 0.95vw, 0.875rem); /* 12px to 14px */
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.font-caption-text {
+  font-size: clamp(0.6875rem, 0.85vw, 0.8125rem); /* 11px to 13px */
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Dot Pattern matching image dark green hero card */
+.pinen-dot-pattern-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+/* Subtle Dot Pattern for white metric cards */
+.pinen-dot-pattern-card {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+/* Card Transitions */
+.card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.06);
+}
+
+/* Print Stylesheet for Invoices & Barcodes / Thermal POS Receipts */
+@media print {
+  @page {
+    size: auto;
+    margin: 2mm;
+  }
+
+  html, body, #root {
+    background: white !important;
+    color: black !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    font-size: 11px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  /* Hide non-printable UI elements, buttons, navigation and app chrome */
+  aside, header, nav, button, .no-print, #toastRoot, main, .app-main-content, .app-sidebar, .app-header {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Reset modal overlay during printing so only receipt is output */
+  .receipt-modal-backdrop {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    background: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 99999 !important;
+  }
+
+  .receipt-modal-card {
+    position: static !important;
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .printable-area {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  /* Thermal 80mm Printer Optimization */
+  .thermal-receipt-print {
+    width: 78mm !important;
+    max-width: 78mm !important;
+    min-width: 78mm !important;
+    margin: 0 auto !important;
+    padding: 2mm 3mm !important;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    color: black !important;
+    background: white !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Thermal 58mm Mini Handheld Printer Optimization */
+  .thermal-receipt-print-58mm {
+    width: 54mm !important;
+    max-width: 54mm !important;
+    min-width: 54mm !important;
+    margin: 0 auto !important;
+    padding: 1.5mm 2mm !important;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 8.5px !important;
+    line-height: 1.25 !important;
+    color: black !important;
+    background: white !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .thermal-receipt-print table,
+  .thermal-receipt-print th,
+  .thermal-receipt-print td,
+  .thermal-receipt-print-58mm table,
+  .thermal-receipt-print-58mm th,
+  .thermal-receipt-print-58mm td {
+    color: black !important;
+    border-color: #000000 !important;
+  }
+
+  .thermal-receipt-print *,
+  .thermal-receipt-print-58mm * {
+    color: black !important;
+    text-shadow: none !important;
+  }
+
+  /* CRDB Bank Ticket Print Optimization */
+  [data-receipt-card="true"] {
+    margin: 0 auto !important;
+    max-width: 380px !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+
+/* Thermal Receipt Preview Paper Styling (Screen presentation) */
+.thermal-receipt-paper {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+/* High-Contrast Dark Mode Styling */
+.dark {
+  --bg-page: #0f172a;
+  --card: #1e293b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+.dark body {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+.dark .app-main-content {
+  background-color: #0f172a !important;
+}
+
+.dark .bg-white {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: #f1f5f9 !important;
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-100 {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+.dark input, .dark select, .dark textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.dark table thead tr {
+  background-color: #0f172a !important;
+  color: #cbd5e1 !important;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mile POS - Tanzania Business Management & POS",
+  "description": "Professional Tanzania-focused Business Management & POS SaaS for shop owners, managers, retailers, wholesalers, supermarkets, and multi-branch businesses with English/Swahili support, inventory management, and M-Pesa payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
